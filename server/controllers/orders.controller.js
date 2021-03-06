@@ -1,8 +1,9 @@
-const pool = require("../db");
+const pool = require("../config");
 
 const createOrder = async (req, res, next) => {
-  const { cartId, amount, itemTotal } = req.body;
-  const userId = req.user.id;
+  const { amount, itemTotal } = req.body;
+  const userId = req.user.id
+  const cartId = req.user.cart_id;
   try {
     // create an order
     const order = await pool.query(

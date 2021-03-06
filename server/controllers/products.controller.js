@@ -1,7 +1,7 @@
-const pool = require("../db");
+const pool = require("../config");
 
 const getAllProducts = async (req, res) => {
-  const { page= 1 } = req.query;
+  const { page = 1 } = req.query;
   const limit = 12;
   try {
     const offset = (page - 1) * limit;
@@ -23,14 +23,13 @@ const createProduct = async (req, res) => {
   const { name, price, description } = req.body;
 
   try {
-    const results = await pool.query(
+    const {
+      rows: newProduct,
+    } = await pool.query(
       "INSERT INTO products(name, price, description) VALUES($1, $2, $3) returning *",
       [name, price, description]
     );
-    res.status(200).json({
-      status: "success",
-      data: results.rows[0],
-    });
+    res.status(200).json(newProduct[0]);
   } catch (error) {
     res.status(500).json(error);
   }
@@ -39,7 +38,7 @@ const createProduct = async (req, res) => {
 const getProduct = async (req, res) => {
   const { id } = req.params;
   try {
-    const results = await pool.query(
+    const { rows: product } = await pool.query(
       `select products.*, trunc(avg(reviews.rating),1) as avg_rating, count(reviews.*) from products
         LEFT JOIN reviews
         ON products.product_id = reviews.product_id
@@ -47,9 +46,7 @@ const getProduct = async (req, res) => {
         group by products.product_id`,
       [id]
     );
-    res.status(200).json({
-      product: results.rows[0],
-    });
+    res.status(200).json(product[0]);
   } catch (error) {
     res.status(500).json(error);
   }
@@ -86,5 +83,5 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
-  getAllProducts
-}
+  getAllProducts,
+};

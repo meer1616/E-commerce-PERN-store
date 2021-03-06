@@ -1,4 +1,4 @@
-const pool = require("../db");
+const pool = require("../config");
 
 const getCart = async (req, res) => {
   const userId = req.user.id;
@@ -36,7 +36,7 @@ const getCart = async (req, res) => {
       [userId]
     );
 
-    res.json({ items: cart.rows, cartId: cartId[0].id });
+    res.json({ items: cart.rows });
   } catch (error) {
     res.status(401).send(error);
     throw error;
@@ -45,8 +45,8 @@ const getCart = async (req, res) => {
 
 // add item to cart
 const addItem = async (req, res) => {
-  const { cart_id, product_id, quantity } = req.body;
-
+  const { product_id, quantity } = req.body;
+  const cart_id = req.user.cart_id
   try {
     const isProductExist = await pool.query(
       "SELECT * FROM cart_item WHERE cart_id = $1 AND product_id = $2",
@@ -83,7 +83,8 @@ const addItem = async (req, res) => {
 
 // delete item from cart
 const deleteItem = async (req, res, next) => {
-  const { cart_id, product_id } = req.body;
+  const { product_id } = req.body;
+  const cart_id = req.user.cart_id
   try {
     const {rows} = await pool.query(
       "delete from cart_item where cart_id = $1 AND product_id = $2 returning *",
@@ -97,7 +98,9 @@ const deleteItem = async (req, res, next) => {
 
 // increment item quantity by 1
 const increaseItemQuantity = async (req, res, next) => {
-  const { cart_id, product_id } = req.body;
+  const { product_id } = req.body;
+  const cart_id = req.user.cart_id
+
   try {
     await pool.query(
       "update cart_item set quantity = quantity + 1 where cart_item.cart_id = $1 and cart_item.product_id = $2",
@@ -115,7 +118,8 @@ const increaseItemQuantity = async (req, res, next) => {
 
 // decrement item quantity by 1
 const decreaseItemQuantity = async (req, res, next) => {
-  const { cart_id, product_id } = req.body;
+  const { product_id } = req.body;
+  const cart_id = req.user.cart_id
 
   try {
     await pool.query(
