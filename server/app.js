@@ -10,7 +10,7 @@ const unknownEndpoint = require("./middleware/unKnownEndpoint");
 const { handleError } = require("./helpers/error");
 
 const app = express();
-
+console.log("POSTGRES_USER", process.env.POSTGRES_DATABASE);
 app.set("trust proxy", 1);
 app.use(cors({ credentials: true, origin: true }));
 app.use(express.json());

@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.PROD ? import.meta.env.VITE_API_URL : "http://localhost:9000/api";
+// const baseURL = import.meta.env.PROD ? import.meta.env.VITE_API_URL : "http://localhost:9000/api";
+
+const baseURL = import.meta.env.VITE_API_URL;
+console.log("baseurl", baseURL);
 
 const API = axios.create({
   baseURL,
